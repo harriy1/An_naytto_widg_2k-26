@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Sähkövahti</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: rgba(15, 23, 42, 0.92);
+      --sub: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --green: #10b981;
+      --yellow: #fbbf24;
+      --orange: #f97316;
+      --red: #ef4444;
+      --sky: #38bdf8;
+      --purple: #a78bfa;
+    }
+    body.oled {
+      --bg: #000000;
+      --card: #08080c;
+      --sub: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.09);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 0%, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      line-height: 1.35;
+    }
+    body.oled { background: #000; }
+    .wrap {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 13px 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .card.crisis {
+      border-color: rgba(239, 68, 68, 0.8);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35), 0 12px 30px rgba(239, 68, 68, 0.2);
+    }
+    .crisis-banner {
+      display: none;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 9px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .crisis-banner.crisis {
+      display: flex;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.25), rgba(249, 115, 22, 0.22));
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+    .crisis-banner.high {
+      display: flex;
+      background: linear-gradient(90deg, rgba(249, 115, 22, 0.22), rgba(234, 88, 12, 0.22));
+      border: 1px solid rgba(249, 115, 22, 0.5);
+      color: #fed7aa;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--green);
+      box-shadow: 0 0 8px currentColor;
+      flex-shrink: 0;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill-btn {
+      background: var(--sub);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      color: #fff;
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    /* Tämän päivän sää- ja paneelipalkki */
+    .weather-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px 8px;
+      background: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 9px;
+      margin-bottom: 9px;
+      font-size: 11px;
+    }
+    .weather-left, .weather-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .w-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .w-muted { color: var(--muted); font-size: 10px; }
+    .w-solar {
+      color: #fde68a;
+      font-weight: 700;
+      font-size: 10.5px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .w-solar.zero {
+      color: var(--muted);
+      background: transparent;
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+      margin: 2px 0 8px;
+    }
+    .hero-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .hero-price {
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -1.2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .hero-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .hero-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 11px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--sub);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .diff-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      margin-left: 3px;
+    }
+    .diff-badge.up { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .diff-badge.down { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+
+    /* Päivän & huomisen eurolaskuri */
+    .euro-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+    .euro-box {
+      background: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .e-lbl { font-size: 10px; color: var(--muted); display: block; }
+    .e-val { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .e-kwh { font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #fff;
+    }
+    .tab.warn-high {
+      border-color: rgba(249, 115, 22, 0.55);
+      color: #fdba74;
+    }
+    .tab.warn-crisis {
+      border-color: rgba(239, 68, 68, 0.75);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+    }
+    .tab:disabled { opacity: 0.6; cursor: default; }
+
+    /* 24h kaavio + vaakasuora keskiarvoviiva */
+    .chart-box {
+      background: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 8px 6px;
+    }
+    .bars {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      gap: 2px;
+      height: 88px;
+      align-items: end;
+    }
+    .avg-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1.5px dashed rgba(56, 189, 248, 0.9);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .avg-label {
+      position: absolute;
+      right: 2px;
+      top: -14px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #7dd3fc;
+      background: rgba(11, 18, 32, 0.88);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+    .bar-col {
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+    .bar {
+      width: 100%;
+      border-radius: 3px 3px 1px 1px;
+      min-height: 4px;
+      opacity: 0.76;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .bar-col.now .bar {
+      opacity: 1;
+      box-shadow: 0 0 0 1.5px #fff, 0 0 10px rgba(255,255,255,0.45);
+    }
+    .bar-col.sel .bar {
+      opacity: 1;
+      transform: scaleY(1.04);
+      box-shadow: 0 0 0 1.5px var(--sky);
+    }
+    .axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .chart-tip {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 9px;
+    }
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .tile {
+      background: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 9px;
+    }
+    .tile-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .tile-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .tile-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Laiteajoitus 3h-valintanapit (Päivä 07-22, Vrk halvin, Vältä 3h) */
+    .slot-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .slot-pill {
+      background: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 6px 7px;
+      text-align: left;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .slot-pill.clickable { cursor: pointer; }
+    .slot-pill.active-day {
+      border-color: rgba(56, 189, 248, 0.75);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .slot-pill.active-vrk {
+      border-color: rgba(16, 185, 129, 0.75);
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .slot-pill.avoid {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.08);
+    }
+    .slot-lbl { font-size: 9.5px; color: var(--muted); display: block; white-space: nowrap; }
+    .slot-time { font-size: 12px; font-weight: 800; display: block; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .slot-price { font-size: 10px; color: var(--muted); display: block; margin-top: 1px; }
+
+    /* Avattava AI-katsaus & toimintasuositus */
+    .acc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .ai-suositus {
+      font-size: 12px;
+      color: var(--text);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .chev {
+      font-size: 11px;
+      color: var(--muted);
+      transition: transform 0.2s;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .accordion.open .chev { transform: rotate(180deg); }
+    .acc-body {
+      display: none;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .accordion.open .acc-body { display: block; }
+    .ai-box {
+      background: var(--sub);
+      border-left: 3px solid var(--sky);
+      border-radius: 9px;
+      padding: 8px 9px;
+      margin-bottom: 7px;
+    }
+    .ai-box.weather { border-left-color: var(--yellow); margin-bottom: 0; }
+    .ai-box-title { font-size: 11px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+
+    /* 7 vrk ennuste */
+    .f7-list { display: flex; flex-direction: column; gap: 5px; }
+    .f7-row {
+      display: grid;
+      grid-template-columns: 62px 22px 1fr auto;
+      align-items: center;
+      gap: 6px;
+      background: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .f7-row.active { border-color: rgba(56, 189, 248, 0.55); }
+    .f7-day { font-weight: 700; white-space: nowrap; }
+    .f7-meta { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .f7-price { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .f7-det {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 6px 9px;
+      margin-top: 2px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Kantaverkko 2x3 huomisnuolilla */
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .kv-tile {
+      background: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 9px;
+    }
+    .kv-tile.solar-active {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.08);
+    }
+    .kv-tile.solar-low { opacity: 0.75; }
+    .kv-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .tr-up { color: var(--green); }
+    .tr-down { color: var(--orange); }
+    .tr-flat { color: var(--muted); }
+    .kv-unit { font-size: 9.5px; font-weight: 600; color: var(--muted); }
+    .kv-net {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .kv-net strong { color: var(--text); }
+
+    .xai-bar {
+      display: flex;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--sub);
+      margin: 7px 0 6px;
+      gap: 2px;
+    }
+    .xai-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .xai-item { display: inline-flex; align-items: center; gap: 4px; }
+    .xai-sw { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    .kk-bar-bg {
+      height: 7px;
+      background: var(--sub);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 7px 0 5px;
+    }
+    .kk-bar-fg {
+      height: 100%;
+      background: linear-gradient(90deg, var(--sky), var(--purple));
+      border-radius: 999px;
+    }
+    .foot {
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 1. PÄÄKORTTI: SÄÄ + NYT + EUROT + 24H KAAVIO + 3H -->
+    <div class="card" id="main-card">
+      <div class="crisis-banner" id="crisis-banner">
+        <span id="crisis-text">🚨 HINTAKRIISI</span>
+        <span id="crisis-peak"></span>
+      </div>
+
+      <div class="topbar">
+        <div class="brand">
+          <span class="dot" id="status-dot"></span>
+          <span>⚡ Sähkövahti</span>
+          <span id="mode-lbl" style="font-weight:600;color:var(--muted);font-size:11px;">Kokonais</span>
+        </div>
+        <div class="top-actions">
+          <button class="pill-btn" id="btn-mode" title="Vaihda Kokonais / Spot">Kokonais</button>
+          <button class="pill-btn" id="btn-theme" title="Vaihda Tumma / OLED">OLED</button>
+          <button class="pill-btn" id="btn-refresh" title="Päivitä data">↻</button>
+        </div>
+      </div>
+
+      <div class="weather-strip" id="weather-strip" style="display:none;"></div>
+
+      <div class="hero">
+        <div>
+          <div class="hero-price-row">
+            <span class="hero-price" id="now-price">--</span>
+            <span class="hero-unit">c/kWh</span>
+          </div>
+          <div class="hero-sub" id="now-sub">Ladataan hintadataa...</div>
+        </div>
+        <div class="hero-right">
+          <span class="badge" id="next-badge">Seur. --</span>
+          <span style="color:var(--muted);" id="avg-badge">Vrk ka --</span>
+        </div>
+      </div>
+
+      <div class="euro-row" id="euro-row" style="display:none;"></div>
+
+      <div class="sec-head" style="margin-top:4px;">
+        <span>Tuntihinnat (24h)</span>
+        <div class="tabs">
+          <button class="tab active" id="tab-today">Tänään</button>
+          <button class="tab" id="tab-tomorrow">Huomenna</button>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="bars" id="bars"></div>
+        <div class="axis">
+          <span>00</span><span>06</span><span>12</span><span>18</span><span>23</span>
+        </div>
+        <div class="chart-tip" id="chart-tip">
+          <span>Napauta pylvästä nähdäksesi tunnin</span>
+          <span id="chart-minmax"></span>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="tile">
+          <div class="tile-lbl">🟢 Halvin 3h (Vrk)</div>
+          <div class="tile-val" id="best-3h-vrk">--</div>
+          <div class="tile-sub" id="best-3h-pva">Pvä 07–22: --</div>
+        </div>
+        <div class="tile">
+          <div class="tile-lbl">🔴 Vältä huippua</div>
+          <div class="tile-val" id="worst-3h">--</div>
+          <div class="tile-sub" id="peak-hour">Huipputunti: --</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. LAITEAJOITUS & VIRTUAALIAKKU -->
+    <div class="card">
+      <div class="sec-head">
+        <span>Laiteajoitus & Virtuaaliakku</span>
+        <span id="app-best-time" style="color:var(--green);font-weight:700;"></span>
+      </div>
+
+      <div class="slot-strip">
+        <button type="button" id="slot-day-btn" class="slot-pill clickable">
+          <span class="slot-lbl">☀️ Päivä 07–22</span>
+          <span class="slot-time" id="slot-day-time">--</span>
+          <span class="slot-price" id="slot-day-price">--</span>
+        </button>
+        <button type="button" id="slot-vrk-btn" class="slot-pill clickable">
+          <span class="slot-lbl">🌙 Vrk halvin</span>
+          <span class="slot-time" id="slot-vrk-time">--</span>
+          <span class="slot-price" id="slot-vrk-price">--</span>
+        </button>
+        <div class="slot-pill avoid">
+          <span class="slot-lbl">🔴 Vältä 3h</span>
+          <span class="slot-time" id="slot-avoid-time">--</span>
+          <span class="slot-price" id="slot-avoid-price">--</span>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div class="tile">
+          <div class="tile-lbl">🧖 Sauna (6 kWh)</div>
+          <div class="tile-val" id="app-sauna">--</div>
+          <div class="tile-sub" id="app-sauna-alt">--</div>
+          <div class="tile-sub" id="app-sauna-max">Huippu --</div>
+        </div>
+        <div class="tile">
+          <div class="tile-lbl">🍽️ APK (1,2 kWh)</div>
+          <div class="tile-val" id="app-apk">--</div>
+          <div class="tile-sub" id="app-apk-max">Huippu --</div>
+          <div class="tile-sub" id="app-pesu">Pesu+K --</div>
+        </div>
+        <div class="tile">
+          <div class="tile-lbl">🔋 10 kWh Akku</div>
+          <div class="tile-val" id="app-akku" style="color:var(--green);">--</div>
+          <div class="tile-sub" id="app-akku-sol">--</div>
+          <div class="tile-sub" id="app-akku-win">--</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. AVATTAVA AI-KATSAUS & TOIMINTASUOSITUS -->
+    <div class="card accordion" id="ai-card" style="display:none;">
+      <div class="acc-head" id="ai-head">
+        <div>
+          <div class="sec-head" style="margin-bottom:2px;"><span>🧠 AI-katsaus & toimintasuositus</span></div>
+          <div class="ai-suositus" id="ai-suositus"></div>
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="acc-body" id="ai-body"></div>
+    </div>
+
+    <!-- 4. 7 VRK AI-ENNUSTE -->
+    <div class="card">
+      <div class="sec-head">
+        <span>📅 7 vrk AI-ennuste</span>
+        <span style="font-size:10px;text-transform:none;">💡 Vahv. | 🤖 AI</span>
+      </div>
+      <div class="f7-list" id="f7-list">
+        <div class="f7-meta">Ladataan ennustetta...</div>
+      </div>
+    </div>
+
+    <!-- 5. KANTAVERKKO (TÄNÄÄN -> HUOM.) + XAI -->
+    <div class="card">
+      <div class="sec-head">
+        <span>⚡ Kantaverkko (Tänään → Huom.)</span>
+        <span id="grid-weather" style="text-transform:none;font-weight:600;"></span>
+      </div>
+      <div class="kv-grid" id="kv-grid"></div>
+      <div class="kv-net" id="kv-net"></div>
+      <div id="xai-wrap" style="display:none;">
+        <div class="tile-lbl" style="margin-bottom:2px;">🧠 Hintaa ohjaavat tekijät (XAI)</div>
+        <div class="xai-bar" id="xai-bar"></div>
+        <div class="xai-legend" id="xai-legend"></div>
+      </div>
+    </div>
+
+    <!-- 6. KUUKAUSIKERTYMÄ -->
+    <div class="card" id="kk-card" style="display:none;">
+      <div class="sec-head">
+        <span id="kk-title">💰 Kuluvan kuun kertymä</span>
+        <span id="kk-days" style="text-transform:none;"></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <div>
+          <span style="font-size:20px;font-weight:900;" id="kk-est-eur">--</span>
+          <span style="font-size:11px;color:var(--muted);" id="kk-range"></span>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--purple);" id="kk-est-kwh">--</div>
+      </div>
+      <div class="kk-bar-bg"><div class="kk-bar-fg" id="kk-bar" style="width:0%;"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);">
+        <span id="kk-tot">Toteutunut: --</span>
+        <span>Arvio loppukuulle</span>
+      </div>
+    </div>
+
+    <div class="foot" id="foot-updated">Päivitetty: --</div>
+  </div>
+
+  <script>
+    const JSON_URL = "esp_koti.json";
+    const DEFAULT_MARG = 6.47;
+    let state = {
+      data: null,
+      tab: "tanaan",
+      mode: localStorage.getItem("sv_mode") || "kok",
+      oled: localStorage.getItem("sv_oled") === "1",
+      devSlot: localStorage.getItem("sv_devslot") || "paiva",
+      selHour: null,
+      selDayIdx: null
+    };
+
+    function fmt(v, dec = 2) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "--";
+      return Number(v).toFixed(dec).replace(".", ",");
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function priceColor(val) {
+      const v = Number(val);
+      const m = new Date().getMonth() + 1;
+      const isWinter = (m === 12 || m === 1 || m === 2);
+      if (isWinter) {
+        if (v < 10) return "#10b981";
+        if (v < 20) return "#fbbf24";
+        if (v < 30) return "#f97316";
+        return "#ef4444";
+      }
+      if (v < 8) return "#10b981";
+      if (v < 16) return "#fbbf24";
+      if (v < 25) return "#f97316";
+      return "#ef4444";
+    }
+
+    function currentHelsinkiHour() {
+      try {
+        const parts = new Intl.DateTimeFormat("fi-FI", {
+          timeZone: "Europe/Helsinki",
+          hour: "2-digit",
+          hour12: false
+        }).formatToParts(new Date());
+        const hPart = parts.find(p => p.type === "hour");
+        const h = parseInt(hPart ? hPart.value : "0", 10);
+        return Number.isNaN(h) ? new Date().getHours() : (h % 24);
+      } catch (_) {
+        return new Date().getHours();
+      }
+    }
+
+    function getHourlyArray(block) {
+      if (!block) return [];
+      const marg = (state.data && state.data.metadata && typeof state.data.metadata.marginaali_c === "number")
+        ? state.data.metadata.marginaali_c : DEFAULT_MARG;
+      if (state.mode === "spot") {
+        if (Array.isArray(block.tuntihinnat_spot) && block.tuntihinnat_spot.length === 24) return block.tuntihinnat_spot;
+        if (Array.isArray(block.tuntihinnat) && block.tuntihinnat.length === 24) return block.tuntihinnat.map(v => +(v - marg).toFixed(2));
+      } else {
+        if (Array.isArray(block.tuntihinnat) && block.tuntihinnat.length === 24) return block.tuntihinnat;
+      }
+      return [];
+    }
+
+    function adjPrice(val) {
+      if (val === null || val === undefined) return null;
+      const marg = (state.data && state.data.metadata && typeof state.data.metadata.marginaali_c === "number")
+        ? state.data.metadata.marginaali_c : DEFAULT_MARG;
+      return state.mode === "spot" ? +(Number(val) - marg).toFixed(2) : Number(val);
+    }
+
+    function trendHtml(today, tom, isGW = false) {
+      const f = v => isGW ? fmt(v / 1000, 1) : Math.round(v);
+      const unit = isGW ? "GW" : "MW";
+      if (tom === null || tom === undefined) {
+        return `${f(today)} <span class="kv-unit">${unit}</span>`;
+      }
+      const diff = today > 0 ? ((tom - today) / today) * 100 : (tom > today ? 100 : 0);
+      let arrow = "→", cls = "tr-flat";
+      if (diff > 3) { arrow = "↗"; cls = "tr-up"; }
+      else if (diff < -3) { arrow = "↘"; cls = "tr-down"; }
+      return `${f(today)} <span class="${cls}">${arrow} ${f(tom)}</span> <span class="kv-unit">${unit}</span>`;
+    }
+
+    function renderWeatherStrip(d) {
+      const el = document.getElementById("weather-strip");
+      const sT = (d.saa && d.saa.tanaan) ? d.saa.tanaan : {};
+      const sH = (d.saa && d.saa.huomenna) ? d.saa.huomenna : {};
+      const kv = d.kantaverkko || {};
+
+      const icon = sT.ikoni || "☁️";
+      const temp = sT.lampo_c ?? kv.saa_lampo_c;
+      const feels = sT.tuntuu_c;
+      const wind = sT.tuuli_ms ?? kv.saa_tuuli_ms;
+      const rain = sT.sade_mm;
+      const solT = sT.paneelit_kwh;
+      const solH = sH.paneelit_kwh;
+      const solEur = sT.paneelit_eur;
+
+      if (temp == null && wind == null && rain == null && solT == null) {
+        el.style.display = "none";
+        return;
+      }
+
+      let left = "";
+      if (temp != null) {
+        const sign = Number(temp) > 0 ? "+" : "";
+        const feelsTxt = feels != null ? ` <span class="w-muted">(tuntuu ${fmt(feels, 0)}°)</span>` : "";
+        left += `<span class="w-item">${icon} <strong>${sign}${fmt(temp, 1)}°C</strong>${feelsTxt}</span>`;
+      }
+      if (wind != null) left += `<span class="w-item">🌬️ ${fmt(wind, 1)} m/s</span>`;
+      if (rain != null) left += `<span class="w-item">💧 ${fmt(rain, 1)} mm</span>`;
+
+      let right = "";
+      if (solT != null || solH != null) {
+        const tVal = Number(solT || 0);
+        const hVal = solH != null ? Number(solH) : null;
+        const isZero = tVal <= 0.05 && (hVal == null || hVal <= 0.05);
+        let txt = `☀️ ${fmt(tVal, 1)} kWh`;
+        if (hVal != null && (hVal > 0.05 || tVal > 0.05)) {
+          txt = `☀️ ${fmt(tVal, 1)}→${fmt(hVal, 1)} kWh`;
+        }
+        if (solEur != null && Number(solEur) >= 0.05) {
+          txt += ` (${fmt(solEur, 2)}€)`;
+        }
+        right = `<span class="w-solar ${isZero ? "zero" : ""}">${txt}</span>`;
+      }
+
+      el.style.display = "flex";
+      el.innerHTML = `<div class="weather-left">${left}</div><div class="weather-right">${right}</div>`;
+    }
+
+    function renderEuroRow(d) {
+      const el = document.getElementById("euro-row");
+      const t = d.tanaan || {};
+      const h = d.huomenna || null;
+      const ai0 = Array.isArray(d.ai_ennuste) && d.ai_ennuste.length ? d.ai_ennuste[0] : null;
+
+      const tEur = t.kulutus_eur;
+      const tKwh = t.kulutus_kwh;
+      const hEur = (h && h.kulutus_eur != null) ? h.kulutus_eur : (ai0 ? ai0.eur : null);
+      const hKwh = (h && h.kulutus_kwh != null) ? h.kulutus_kwh : (ai0 ? ai0.kwh : null);
+      const hLbl = h ? "Huomenna arvio" : "Huomenna (AI)";
+
+      if (tEur == null && hEur == null) {
+        el.style.display = "none";
+        return;
+      }
+
+      el.style.display = "grid";
+      el.innerHTML = `
+        <div class="euro-box">
+          <div>
+            <span class="e-lbl">Tänään arvio</span>
+            <span class="e-val">${tEur != null ? `~${fmt(tEur, 2)} €` : "—"}</span>
+          </div>
+          <span class="e-kwh">${tKwh != null ? `${fmt(tKwh, 0)} kWh` : ""}</span>
+        </div>
+        <div class="euro-box">
+          <div>
+            <span class="e-lbl">${hLbl}</span>
+            <span class="e-val">${hEur != null ? `~${fmt(hEur, 2)} €` : "—"}</span>
+          </div>
+          <span class="e-kwh">${hKwh != null ? `${fmt(hKwh, 0)} kWh` : ""}</span>
+        </div>`;
+    }
+
+    function render() {
+      document.body.classList.toggle("oled", state.oled);
+      document.getElementById("btn-theme").classList.toggle("active", state.oled);
+      const isSpot = state.mode === "spot";
+      document.getElementById("btn-mode").textContent = isSpot ? "Spot" : "Kokonais";
+      document.getElementById("btn-mode").classList.toggle("active", isSpot);
+      document.getElementById("mode-lbl").textContent = isSpot ? "Puhdas Spot" : "Kokonais";
+
+      const d = state.data;
+      if (!d || !d.tanaan) return;
+
+      renderWeatherStrip(d);
+      renderEuroRow(d);
+
+      const t = d.tanaan;
+      const h = d.huomenna;
+      const nowH = currentHelsinkiHour();
+      const todayArr = getHourlyArray(t);
+      const tomArr = getHourlyArray(h);
+
+      // Kaksiportainen hintavaroitusbanneri
+      const peakKok = Number(t.kallein_hinta || 0);
+      const isCrisis = Boolean((d.kantaverkko && d.kantaverkko.hinta_kriisi_varoitus) || peakKok >= 35);
+      const isHigh = !isCrisis && peakKok >= 22;
+      const banner = document.getElementById("crisis-banner");
+      banner.className = "crisis-banner" + (isCrisis ? " crisis" : (isHigh ? " high" : ""));
+      document.getElementById("main-card").classList.toggle("crisis", isCrisis);
+      if (isCrisis) {
+        document.getElementById("crisis-text").textContent = "🚨 HINTAKRIISI";
+        document.getElementById("crisis-peak").textContent = `Huippu ${fmt(adjPrice(t.kallein_hinta))} c`;
+      } else if (isHigh) {
+        document.getElementById("crisis-text").textContent = "🟠 KALLIS PÄIVÄ";
+        document.getElementById("crisis-peak").textContent = `Huippu ${fmt(adjPrice(t.kallein_hinta))} c`;
+      }
+
+      // Hero current hour price
+      const nowVal = todayArr.length === 24 ? todayArr[nowH] : adjPrice(t.keskihinta_vrk);
+      const nextVal = todayArr.length === 24
+        ? (nowH < 23 ? todayArr[nowH + 1] : (tomArr.length === 24 ? tomArr[0] : null))
+        : null;
+      const nowCol = priceColor(nowVal);
+      const dot = document.getElementById("status-dot");
+      dot.style.background = nowCol;
+      dot.style.color = nowCol;
+
+      const priceEl = document.getElementById("now-price");
+      priceEl.textContent = fmt(nowVal);
+      priceEl.style.color = nowCol;
+
+      const hStr = String(nowH).padStart(2, "0");
+      const hNextStr = String((nowH + 1) % 24).padStart(2, "0");
+      const spotNow = (Array.isArray(t.tuntihinnat_spot) && t.tuntihinnat_spot.length === 24)
+        ? t.tuntihinnat_spot[nowH] : (t.keskihinta_spot ?? 0);
+      document.getElementById("now-sub").textContent = isSpot
+        ? `Klo ${hStr}–${hNextStr} • Päivä ${fmt(adjPrice(t.keskihinta_paiva))}c | Yö ${fmt(adjPrice(t.keskihinta_yo))}c`
+        : `Klo ${hStr}–${hNextStr} • Spot ${fmt(spotNow)}c | Yö ${fmt(t.keskihinta_yo)}c`;
+
+      if (nextVal !== null) {
+        const diff = nextVal - nowVal;
+        const arrow = diff > 0.3 ? "↗" : (diff < -0.3 ? "↘" : "→");
+        document.getElementById("next-badge").textContent = `Seur. ${hNextStr}:00 ${arrow} ${fmt(nextVal)}c`;
+      } else {
+        document.getElementById("next-badge").textContent = `Halvin ${t.halvin_tunti || "--"}`;
+      }
+
+      let diffBadge = "";
+      if (t.kk_ero_pros !== undefined && t.kk_ero_pros !== null) {
+        const sign = t.kk_ero_pros >= 0 ? "+" : "";
+        const cls = t.kk_ero_pros >= 0 ? "up" : "down";
+        diffBadge = `<span class="diff-badge ${cls}">${sign}${t.kk_ero_pros}% kk</span>`;
+      }
+      document.getElementById("avg-badge").innerHTML = `Vrk ka <strong>${fmt(adjPrice(t.keskihinta_vrk))} c</strong>${diffBadge}`;
+
+      // Tabs + huomisen hintavaroitus suoraan Huomenna-nappiin
+      const tabT = document.getElementById("tab-today");
+      const tabH = document.getElementById("tab-tomorrow");
+      if (state.tab === "huomenna" && !h) state.tab = "tanaan";
+      tabT.className = "tab" + (state.tab === "tanaan" ? " active" : "");
+      tabH.className = "tab";
+      tabH.disabled = !h;
+
+      if (h) {
+        const hAvgKok = Number(h.keskihinta_vrk || 0);
+        const hPeakKok = Number(h.kallein_hinta || 0);
+        const hDisp = adjPrice(h.keskihinta_vrk);
+        const dotIcon = (hAvgKok >= 28 || hPeakKok >= 40) ? "🔴" : (hAvgKok >= 20 ? "🟠" : (hAvgKok >= 12 ? "🟡" : "🟢"));
+        tabH.textContent = `Huomenna ${dotIcon} ${fmt(hDisp, 1)}c`;
+        if (hAvgKok >= 28 || hPeakKok >= 40) tabH.classList.add("warn-crisis");
+        else if (hAvgKok >= 20) tabH.classList.add("warn-high");
+        if (state.tab === "huomenna") tabH.classList.add("active");
+      } else {
+        const ai0 = Array.isArray(d.ai_ennuste) && d.ai_ennuste.length ? d.ai_ennuste[0] : null;
+        tabH.textContent = ai0 ? `Huom. 🤖 ${fmt(adjPrice(ai0.hinta), 1)}c` : "Huomenna";
+      }
+
+      // 24h kaavio + vaakasuora keskiarvoviiva
+      const activeBlock = state.tab === "huomenna" && h ? h : t;
+      const arr = getHourlyArray(activeBlock);
+      const barsEl = document.getElementById("bars");
+      barsEl.innerHTML = "";
+
+      if (arr.length === 24) {
+        const minScale = Math.min(0, ...arr);
+        const maxScale = Math.max(8, ...arr);
+        const span = Math.max(0.1, maxScale - minScale);
+        const vrkAvg = adjPrice(activeBlock.keskihinta_vrk);
+        const avgPct = Math.max(4, Math.min(95, ((vrkAvg - minScale) / span) * 100));
+
+        const avgLine = document.createElement("div");
+        avgLine.className = "avg-line";
+        avgLine.style.bottom = avgPct.toFixed(1) + "%";
+        avgLine.innerHTML = `<span class="avg-label">ka ${fmt(vrkAvg, 1)}c</span>`;
+        barsEl.appendChild(avgLine);
+
+        arr.forEach((val, idx) => {
+          const col = document.createElement("div");
+          col.className = "bar-col"
+            + (state.tab === "tanaan" && idx === nowH ? " now" : "")
+            + (state.selHour === idx ? " sel" : "");
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          const pct = Math.max(6, Math.min(100, Math.round(((val - minScale) / span) * 100)));
+          bar.style.height = pct + "%";
+          bar.style.background = priceColor(val);
+          col.appendChild(bar);
+          col.onclick = () => {
+            state.selHour = (state.selHour === idx) ? null : idx;
+            render();
+          };
+          barsEl.appendChild(col);
+        });
+
+        const tipIdx = state.selHour !== null ? state.selHour : (state.tab === "tanaan" ? nowH : 12);
+        const hh = String(tipIdx).padStart(2, "0");
+        const hh2 = String((tipIdx + 1) % 24).padStart(2, "0");
+        const tipVal = arr[tipIdx];
+        const minV = Math.min(...arr);
+        const maxV = Math.max(...arr);
+        document.getElementById("chart-tip").innerHTML =
+          `<span>Klo <strong style="color:#fff">${hh}–${hh2}</strong>: <strong style="color:${priceColor(tipVal)}">${fmt(tipVal)} c/kWh</strong></span>`
+          + `<span>${fmt(minV, 1)}–${fmt(maxV, 1)} c</span>`;
+      } else {
+        barsEl.innerHTML = '<div style="grid-column:span 24;text-align:center;font-size:11px;color:var(--muted);padding:20px 0;">Tuntihinnat päivittyvät seuraavassa ajossa</div>';
+      }
+
+      // 3h windows (pääkortin alalaatikot)
+      const bVrk = activeBlock.halvin_3h_liukuva;
+      const bPva = activeBlock.halvin_3h_paiva || bVrk;
+      const wVrk = activeBlock.kallein_3h_liukuva;
+      const wPva = activeBlock.kallein_3h_paiva;
+
+      document.getElementById("best-3h-vrk").textContent = bVrk
+        ? `${bVrk.jakso} (${fmt(adjPrice(bVrk.ka), 1)}c)`
+        : `${activeBlock.laitteet?.paras_aika || "--"}`;
+      document.getElementById("best-3h-pva").textContent = bPva
+        ? `Pvä 07–22: ${bPva.jakso} (${fmt(adjPrice(bPva.ka), 1)}c)`
+        : `Halvin tunti: ${activeBlock.halvin_tunti || "--"}`;
+      document.getElementById("worst-3h").textContent = wVrk
+        ? `${wVrk.jakso} (${fmt(adjPrice(wVrk.ka), 1)}c)`
+        : `${activeBlock.laitteet?.huonoin_aika || "--"}`;
+      document.getElementById("peak-hour").textContent =
+        `Huippu ${activeBlock.kallein_tunti || "--"}: ${fmt(adjPrice(activeBlock.kallein_hinta))}c`;
+
+      // Laiteajoitus & Virtuaaliakku (Päivä 07-22, Vrk halvin ja Vältä 3h)
+      const useDay = state.devSlot === "paiva";
+      document.getElementById("slot-day-btn").classList.toggle("active-day", useDay);
+      document.getElementById("slot-vrk-btn").classList.toggle("active-vrk", !useDay);
+
+      if (bPva) {
+        document.getElementById("slot-day-time").textContent = bPva.jakso;
+        document.getElementById("slot-day-price").textContent = `${fmt(adjPrice(bPva.ka), 1)} c/kWh`;
+      }
+      if (bVrk) {
+        document.getElementById("slot-vrk-time").textContent = bVrk.jakso;
+        document.getElementById("slot-vrk-price").textContent = `${fmt(adjPrice(bVrk.ka), 1)} c/kWh`;
+      }
+      if (wVrk) {
+        document.getElementById("slot-avoid-time").textContent = wVrk.jakso;
+        document.getElementById("slot-avoid-price").textContent =
+          (wPva && wPva.jakso !== wVrk.jakso)
+            ? `${fmt(adjPrice(wVrk.ka), 1)}c • Pvä ${wPva.jakso}`
+            : `${fmt(adjPrice(wVrk.ka), 1)} c/kWh`;
+      }
+
+      const lait = activeBlock.laitteet || {};
+      if (bVrk && bPva && lait.sauna_eur) {
+        const activeKa = useDay ? Number(bPva.ka) : Number(bVrk.ka);
+        const altKa = useDay ? Number(bVrk.ka) : Number(bPva.ka);
+        const sameSlot = bVrk.jakso === bPva.jakso;
+
+        document.getElementById("app-best-time").textContent = useDay
+          ? `PÄIVÄ: KLO ${bPva.jakso}`
+          : `VRK: KLO ${bVrk.jakso}`;
+
+        const saunaAct = useDay ? (6.0 * activeKa / 100) : lait.sauna_eur.halvin;
+        const saunaAlt = useDay ? lait.sauna_eur.halvin : (6.0 * altKa / 100);
+        const apkAct   = useDay ? (1.2 * activeKa / 100) : (lait.apk_eur ? lait.apk_eur.halvin : 0);
+        const washAct  = useDay ? (2.2 * activeKa / 100) : (lait.pesukuivaus_eur ? lait.pesukuivaus_eur.halvin : 0);
+
+        document.getElementById("app-sauna").textContent = `${fmt(saunaAct)} €`;
+        document.getElementById("app-sauna-alt").textContent = sameSlot
+          ? "Sama yöllä & päivällä"
+          : `${useDay ? "Yö" : "Pvä"} ${fmt(saunaAlt)} €`;
+        document.getElementById("app-sauna-max").textContent = `Huippu ${fmt(lait.sauna_eur.kallein)} €`;
+
+        document.getElementById("app-apk").textContent = `${fmt(apkAct)} €`;
+        document.getElementById("app-apk-max").textContent = lait.apk_eur ? `Huippu ${fmt(lait.apk_eur.kallein)} €` : "";
+        document.getElementById("app-pesu").textContent = lait.pesukuivaus_eur
+          ? `Pesu+K ${fmt(washAct)}–${fmt(lait.pesukuivaus_eur.kallein)}€`
+          : "";
+      }
+
+      const akku = activeBlock.akku || {};
+      const verkkoEur = Number(akku.verkko_eur || 0);
+      const auriEur = Number(akku.aurinko_eur || 0);
+      document.getElementById("app-akku").textContent = `+${fmt(verkkoEur)} €`;
+      document.getElementById("app-akku-sol").textContent =
+        (auriEur > verkkoEur + 0.005) ? `+Auri ${fmt(auriEur)} €` : "Verkkolataus";
+      document.getElementById("app-akku-win").textContent = (bVrk && wVrk) ? `${bVrk.jakso} → ${wVrk.jakso}` : "";
+
+      // Avattava AI-katsaus & toimintasuositus
+      const ai = d.ai_katsaus;
+      const aiCard = document.getElementById("ai-card");
+      if (ai && (ai.suositus || ai.markkina || ai.saa)) {
+        aiCard.style.display = "block";
+        document.getElementById("ai-suositus").textContent = ai.suositus || "Napauta nähdäksesi markkinakatsauksen ja sääanalyysin";
+        let body = "";
+        if (ai.markkina) {
+          body += `<div class="ai-box"><div class="ai-box-title">📈 Markkinakatsaus</div>${esc(ai.markkina)}</div>`;
+        }
+        if (ai.saa) {
+          body += `<div class="ai-box weather"><div class="ai-box-title">💡 Sääanalyysi</div>${esc(ai.saa)}</div>`;
+        }
+        document.getElementById("ai-body").innerHTML = body;
+      } else {
+        aiCard.style.display = "none";
+      }
+
+      // 7-day AI forecast
+      const f7El = document.getElementById("f7-list");
+      f7El.innerHTML = "";
+      const lista = Array.isArray(d.ai_ennuste) ? d.ai_ennuste : [];
+      if (!lista.length) {
+        f7El.innerHTML = '<div class="f7-meta">Ei 7 vrk ennustedataa</div>';
+      } else {
+        lista.forEach((item, idx) => {
+          const pVal = adjPrice(item.hinta);
+          const col = priceColor(pVal);
+          const tag = item.vahvistettu ? "💡" : "🤖";
+          const dayTxt = item.pv ? `${item.pv} ${item.pvm}` : item.pvm;
+          const metaParts = [];
+          if (item.lampo) metaParts.push(item.lampo);
+          if (item.tuuli) metaParts.push(`🌬️${item.tuuli}`);
+          if (item.kwh && item.eur !== undefined && item.eur !== null) {
+            metaParts.push(`${Math.round(item.kwh)}kWh • ${fmt(item.eur)}€`);
+          }
+          const row = document.createElement("div");
+          row.className = "f7-row" + (state.selDayIdx === idx ? " active" : "");
+          row.innerHTML = `
+            <span class="f7-day">${esc(dayTxt)}</span>
+            <span>${esc(item.saa_ikoni || "•")}</span>
+            <span class="f7-meta">${esc(metaParts.join(" ") || "Ennuste")}</span>
+            <span class="f7-price" style="color:${col}">${tag} ${fmt(pVal)}c</span>
+          `;
+          row.onclick = () => {
+            state.selDayIdx = (state.selDayIdx === idx) ? null : idx;
+            render();
+          };
+          f7El.appendChild(row);
+
+          if (state.selDayIdx === idx) {
+            const det = document.createElement("div");
+            det.className = "f7-det";
+            const tyyppi = item.vahvistettu ? "💡 Vahvistettu pörssihinta" : "🤖 Tekoälyennuste";
+            const aiRef = (item.vahvistettu && item.ai_hinta !== undefined && item.ai_hinta !== null)
+              ? `<span>AI oli: ${fmt(adjPrice(item.ai_hinta))}c</span>` : "";
+            const kulRef = item.kwh ? `<span>Arvio: ${Math.round(item.kwh)} kWh (${fmt(item.eur)} €)</span>` : "";
+            det.innerHTML = `<span>${tyyppi}</span>${aiRef}${kulRef}`;
+            f7El.appendChild(det);
+          }
+        });
+      }
+
+      // Kantaverkko 2x3 (Tänään -> Huomenna) + XAI
+      const kv = d.kantaverkko || {};
+      const kvh = kv.huomenna || {};
+      const totT = kv.yhteensa_mw ?? ((kv.tuuli_mw || 0) + (kv.ydinvoima_mw || 0) + (kv.vesivoima_mw || 0) + (kv.aurinkovoima_mw || 0) + (kv.chp_mw || 0));
+      const totH = kvh.yhteensa_mw ?? (kvh.tuuli_mw != null ? ((kvh.tuuli_mw || 0) + (kvh.ydinvoima_mw || 0) + (kvh.vesivoima_mw || 0) + (kvh.aurinkovoima_mw || 0) + (kvh.chp_mw || 0)) : null);
+      const solarActive = Number(kv.aurinkovoima_mw || 0) >= 50 || Number(kvh.aurinkovoima_mw || 0) >= 50;
+
+      const kvCells = [
+        { icon: "🌬️", name: "Tuuli", t: kv.tuuli_mw, h: kvh.tuuli_mw },
+        { icon: "⚛️", name: "Ydinvoima", t: kv.ydinvoima_mw, h: kvh.ydinvoima_mw },
+        { icon: "💧", name: "Vesivoima", t: kv.vesivoima_mw, h: kvh.vesivoima_mw },
+        { icon: "🔥", name: "CHP / Muu", t: kv.chp_mw, h: kvh.chp_mw },
+        { icon: "☀️", name: "Aurinko", t: kv.aurinkovoima_mw, h: kvh.aurinkovoima_mw, cls: solarActive ? "solar-active" : "solar-low" },
+        { icon: "⚡", name: "Yhteensä", t: totT, h: totH, gw: true }
+      ].filter(c => c.t !== undefined && c.t !== null);
+
+      document.getElementById("kv-grid").innerHTML = kvCells.map(c => `
+        <div class="kv-tile ${c.cls || ""}">
+          <div class="tile-lbl">${c.icon} ${c.name}</div>
+          <div class="kv-val">${trendHtml(Number(c.t), c.h != null ? Number(c.h) : null, c.gw)}</div>
+        </div>
+      `).join("");
+
+      const vt = kv.vienti_tuonti_mw;
+      const vtHtml = (vt !== undefined && vt !== null)
+        ? (vt >= 0
+          ? `<strong style="color:var(--green)">⏫ Vienti ${Math.round(vt)} MW</strong>`
+          : `<strong style="color:var(--orange)">⏬ Tuonti ${Math.round(Math.abs(vt))} MW</strong>`)
+        : "<strong>--</strong>";
+      document.getElementById("kv-net").innerHTML =
+        `<span>🔌 Kulutus <strong>${Math.round(kv.kulutus_mw || 0)} MW</strong></span><span>${vtHtml}</span>`;
+
+      if (kv.saa_lampo_c !== undefined && kv.saa_lampo_c !== null) {
+        const sign = Number(kv.saa_lampo_c) > 0 ? "+" : "";
+        document.getElementById("grid-weather").textContent = `${sign}${fmt(kv.saa_lampo_c, 1)}°C • 🌬️ ${fmt(kv.saa_tuuli_ms || 0, 1)} m/s`;
+      }
+
+      const xai = Array.isArray(d.xai) ? d.xai : [];
+      const xaiWrap = document.getElementById("xai-wrap");
+      if (xai.length) {
+        xaiWrap.style.display = "block";
+        const sum = xai.reduce((acc, x) => acc + Number(x.value || 0), 0) || 100;
+        document.getElementById("xai-bar").innerHTML = xai.map(x =>
+          `<div style="width:${Math.max(4, (x.value / sum) * 100)}%;background:${x.color};height:100%;"></div>`
+        ).join("");
+        document.getElementById("xai-legend").innerHTML = xai.map(x =>
+          `<span class="xai-item"><span class="xai-sw" style="background:${x.color}"></span>${esc(x.label)} ${fmt(x.value, 0)}%</span>`
+        ).join("");
+      } else {
+        xaiWrap.style.display = "none";
+      }
+
+      // Monthly card
+      const kk = d.kuukausi_arvio;
+      const kkCard = document.getElementById("kk-card");
+      if (kk && kk.arvio_eur !== undefined) {
+        kkCard.style.display = "block";
+        document.getElementById("kk-title").textContent = `💰 ${kk.kuukausi || "Kuluva kuu"}`;
+        document.getElementById("kk-days").textContent = `${kk.paivia_tot} / ${kk.paivia_kk} pv`;
+        document.getElementById("kk-est-eur").textContent = `~${kk.arvio_eur} €`;
+        document.getElementById("kk-range").textContent = ` (${kk.arvio_min_eur}–${kk.arvio_max_eur} €)`;
+        document.getElementById("kk-est-kwh").textContent = `~${kk.arvio_kwh} kWh`;
+        document.getElementById("kk-bar").style.width = `${Math.min(100, Math.round((kk.paivia_tot / Math.max(1, kk.paivia_kk)) * 100))}%`;
+        document.getElementById("kk-tot").textContent = `Toteutunut: ${kk.toteutunut_kwh} kWh (${fmt(kk.toteutunut_eur)} €)`;
+      } else {
+        kkCard.style.display = "none";
+      }
+
+      // Footer
+      const luotu = (d.metadata && d.metadata.luotu) ? d.metadata.luotu.replace("T", " ").slice(0, 16) : "--";
+      document.getElementById("foot-updated").textContent = `Sähkövahti • Päivitetty ${luotu}`;
+    }
+
+    async function fetchData() {
+      const btn = document.getElementById("btn-refresh");
+      btn.textContent = "…";
+      try {
+        const res = await fetch(`${JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        state.data = await res.json();
+        render();
+      } catch (e) {
+        document.getElementById("now-sub").textContent = "Datan haku epäonnistui — napauta ↻";
+      } finally {
+        btn.textContent = "↻";
+      }
+    }
+
+    document.getElementById("btn-mode").onclick = () => {
+      state.mode = (state.mode === "kok") ? "spot" : "kok";
+      localStorage.setItem("sv_mode", state.mode);
+      render();
+    };
+    document.getElementById("btn-theme").onclick = () => {
+      state.oled = !state.oled;
+      localStorage.setItem("sv_oled", state.oled ? "1" : "0");
+      render();
+    };
+    document.getElementById("btn-refresh").onclick = fetchData;
+    document.getElementById("tab-today").onclick = () => { state.tab = "tanaan"; state.selHour = null; render(); };
+    document.getElementById("tab-tomorrow").onclick = () => { state.tab = "huomenna"; state.selHour = null; render(); };
+    document.getElementById("slot-day-btn").onclick = () => {
+      state.devSlot = "paiva";
+      localStorage.setItem("sv_devslot", "paiva");
+      render();
+    };
+    document.getElementById("slot-vrk-btn").onclick = () => {
+      state.devSlot = "vrk";
+      localStorage.setItem("sv_devslot", "vrk");
+      render();
+    };
+    document.getElementById("ai-head").onclick = () => {
+      document.getElementById("ai-card").classList.toggle("open");
+    };
+
+    fetchData();
+    setInterval(render, 5 * 60 * 1000);
+    setInterval(fetchData, 30 * 60 * 1000);
+  </script>
+</body>
+</html>
