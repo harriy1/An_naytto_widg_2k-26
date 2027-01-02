@@ -1,0 +1,587 @@
+{
+  "metadata": {
+    "luotu": "2027-01-02T15:56:11",
+    "profiili": "Oma Koti",
+    "marginaali_c": 6.47
+  },
+  "tanaan": {
+    "pvm": "2027-01-02",
+    "keskihinta_vrk": 16.95,
+    "keskihinta_spot": 10.48,
+    "keskihinta_paiva": 17.77,
+    "keskihinta_yo": 15.57,
+    "hinta_color": "#fbbf24",
+    "halvin_tunti": "00-01",
+    "halvin_hinta": 12.81,
+    "kallein_tunti": "23-00",
+    "kallein_hinta": 18.49,
+    "halvin_3h_liukuva": {
+      "jakso": "00-03",
+      "ka": 14.62
+    },
+    "kallein_3h_liukuva": {
+      "jakso": "21-24",
+      "ka": 18.46
+    },
+    "halvin_3h_paiva": {
+      "jakso": "07-10",
+      "ka": 15.97
+    },
+    "kallein_3h_paiva": {
+      "jakso": "13-16",
+      "ka": 18.43
+    },
+    "tuntihinnat": [
+      12.81,
+      15.86,
+      15.19,
+      14.96,
+      14.88,
+      14.67,
+      14.83,
+      14.87,
+      16.38,
+      16.65,
+      17.15,
+      17.71,
+      18.34,
+      18.47,
+      18.36,
+      18.46,
+      18.34,
+      18.42,
+      18.43,
+      18.33,
+      18.22,
+      18.41,
+      18.49,
+      18.49
+    ],
+    "tuntihinnat_spot": [
+      6.34,
+      9.39,
+      8.72,
+      8.49,
+      8.41,
+      8.2,
+      8.36,
+      8.4,
+      9.91,
+      10.18,
+      10.68,
+      11.24,
+      11.87,
+      12.0,
+      11.89,
+      11.99,
+      11.87,
+      11.95,
+      11.96,
+      11.86,
+      11.75,
+      11.94,
+      12.02,
+      12.02
+    ],
+    "jaksot_3h": [
+      {
+        "klo": "00-03",
+        "hinta": 14.62,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "03-06",
+        "hinta": 14.84,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "06-09",
+        "hinta": 15.36,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "09-12",
+        "hinta": 17.17,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "12-15",
+        "hinta": 18.39,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "15-18",
+        "hinta": 18.41,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "18-21",
+        "hinta": 18.33,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "21-24",
+        "hinta": 18.46,
+        "color": "#fbbf24"
+      }
+    ],
+    "akku": {
+      "verkko_eur": 0.34,
+      "aurinko_eur": 0.34
+    },
+    "laitteet": {
+      "paras_aika": "00-03",
+      "huonoin_aika": "21-24",
+      "sauna_eur": {
+        "halvin": 0.88,
+        "kallein": 1.11
+      },
+      "pesukone_eur": {
+        "halvin": 0.12,
+        "kallein": 0.15
+      },
+      "apk_eur": {
+        "halvin": 0.15,
+        "kallein": 0.18
+      },
+      "pesukuivaus_eur": {
+        "halvin": 0.22,
+        "kallein": 0.28
+      }
+    },
+    "kulutus_kwh": 47.44,
+    "kulutus_eur": 8.04,
+    "kk_ero_pros": 6
+  },
+  "huomenna": {
+    "pvm": "2027-01-03",
+    "keskihinta_vrk": 18.99,
+    "keskihinta_spot": 12.52,
+    "keskihinta_paiva": 19.32,
+    "keskihinta_yo": 18.45,
+    "hinta_color": "#fbbf24",
+    "halvin_tunti": "01-02",
+    "halvin_hinta": 17.98,
+    "kallein_tunti": "18-19",
+    "kallein_hinta": 19.93,
+    "halvin_3h_liukuva": {
+      "jakso": "00-03",
+      "ka": 18.1
+    },
+    "kallein_3h_liukuva": {
+      "jakso": "17-20",
+      "ka": 19.81
+    },
+    "halvin_3h_paiva": {
+      "jakso": "07-10",
+      "ka": 18.77
+    },
+    "kallein_3h_paiva": {
+      "jakso": "17-20",
+      "ka": 19.81
+    },
+    "tuntihinnat": [
+      18.18,
+      17.98,
+      18.15,
+      18.46,
+      18.46,
+      18.01,
+      18.39,
+      18.3,
+      18.69,
+      19.32,
+      19.17,
+      19.17,
+      19.26,
+      19.24,
+      19.58,
+      19.47,
+      19.64,
+      19.78,
+      19.93,
+      19.71,
+      19.41,
+      19.08,
+      19.24,
+      19.21
+    ],
+    "tuntihinnat_spot": [
+      11.71,
+      11.51,
+      11.68,
+      11.99,
+      11.99,
+      11.54,
+      11.92,
+      11.83,
+      12.22,
+      12.85,
+      12.7,
+      12.7,
+      12.79,
+      12.77,
+      13.11,
+      13.0,
+      13.17,
+      13.31,
+      13.46,
+      13.24,
+      12.94,
+      12.61,
+      12.77,
+      12.74
+    ],
+    "jaksot_3h": [
+      {
+        "klo": "00-03",
+        "hinta": 18.1,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "03-06",
+        "hinta": 18.31,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "06-09",
+        "hinta": 18.46,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "09-12",
+        "hinta": 19.22,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "12-15",
+        "hinta": 19.36,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "15-18",
+        "hinta": 19.63,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "18-21",
+        "hinta": 19.68,
+        "color": "#fbbf24"
+      },
+      {
+        "klo": "21-24",
+        "hinta": 19.18,
+        "color": "#fbbf24"
+      }
+    ],
+    "akku": {
+      "verkko_eur": 0.0,
+      "aurinko_eur": 0.0
+    },
+    "laitteet": {
+      "paras_aika": "00-03",
+      "huonoin_aika": "17-20",
+      "sauna_eur": {
+        "halvin": 1.09,
+        "kallein": 1.19
+      },
+      "pesukone_eur": {
+        "halvin": 0.14,
+        "kallein": 0.16
+      },
+      "apk_eur": {
+        "halvin": 0.18,
+        "kallein": 0.2
+      },
+      "pesukuivaus_eur": {
+        "halvin": 0.27,
+        "kallein": 0.3
+      }
+    },
+    "kulutus_kwh": 49.58,
+    "kulutus_eur": 9.42,
+    "ai_tarkkuus_eilen_prosentti": 3.5
+  },
+  "ai_ennuste": [
+    {
+      "pv": "Su",
+      "pvm": "3.1.",
+      "saa_ikoni": "☁️",
+      "lampo": "+1°",
+      "tuuli": "3m/s",
+      "vahvistettu": true,
+      "marginaali_c": 6.47,
+      "lampo_c": 0.6,
+      "tuuli_mw": 1328,
+      "kalajoki_ms": 5.3,
+      "kulutus_mw": 10670,
+      "hdd": 16.4,
+      "is_vklp": 1,
+      "paivatyyppi": "Vklp",
+      "hinta": 18.99,
+      "hinta_kok": 18.99,
+      "hinta_spot": 12.52,
+      "color": "#fbbf24",
+      "hinta_paiva": 19.32,
+      "hinta_paiva_spot": 12.85,
+      "hinta_yo": 18.45,
+      "hinta_yo_spot": 11.98,
+      "ai_hinta": 16.85,
+      "ai_hinta_spot": 10.38,
+      "kwh": 49.6,
+      "eur": 9.42
+    },
+    {
+      "pv": "Ma",
+      "pvm": "4.1.",
+      "saa_ikoni": "☁️",
+      "lampo": "+1°",
+      "tuuli": "3m/s",
+      "vahvistettu": false,
+      "marginaali_c": 6.47,
+      "lampo_c": 0.6,
+      "tuuli_mw": 1492,
+      "kalajoki_ms": 5.2,
+      "kulutus_mw": 11080,
+      "hdd": 16.4,
+      "is_vklp": 0,
+      "paivatyyppi": "Arki",
+      "hinta": 18.44,
+      "hinta_kok": 18.44,
+      "hinta_spot": 11.97,
+      "color": "#fbbf24",
+      "hinta_paiva": 19.7,
+      "hinta_paiva_spot": 13.23,
+      "hinta_yo": 15.01,
+      "hinta_yo_spot": 8.54,
+      "ai_hinta": 18.44,
+      "ai_hinta_spot": 11.97,
+      "kwh": 50.1,
+      "eur": 9.24
+    },
+    {
+      "pv": "Ti",
+      "pvm": "5.1.",
+      "saa_ikoni": "☁️",
+      "lampo": "-2°",
+      "tuuli": "1m/s",
+      "vahvistettu": false,
+      "marginaali_c": 6.47,
+      "lampo_c": -1.8,
+      "tuuli_mw": 4220,
+      "kalajoki_ms": 7.8,
+      "kulutus_mw": 11536,
+      "hdd": 18.8,
+      "is_vklp": 0,
+      "paivatyyppi": "Arki",
+      "hinta": 17.1,
+      "hinta_kok": 17.1,
+      "hinta_spot": 10.63,
+      "color": "#fbbf24",
+      "hinta_paiva": 17.34,
+      "hinta_paiva_spot": 10.87,
+      "hinta_yo": 15.8,
+      "hinta_yo_spot": 9.33,
+      "ai_hinta": 17.1,
+      "ai_hinta_spot": 10.63,
+      "kwh": 54.2,
+      "eur": 9.27
+    },
+    {
+      "pv": "Ke",
+      "pvm": "6.1.",
+      "saa_ikoni": "☁️",
+      "lampo": "-2°",
+      "tuuli": "2m/s",
+      "vahvistettu": false,
+      "marginaali_c": 6.47,
+      "lampo_c": -1.6,
+      "tuuli_mw": 3675,
+      "kalajoki_ms": 7.0,
+      "kulutus_mw": 11508,
+      "hdd": 18.6,
+      "is_vklp": 1,
+      "paivatyyppi": "Pyhä",
+      "hinta": 16.58,
+      "hinta_kok": 16.58,
+      "hinta_spot": 10.11,
+      "color": "#fbbf24",
+      "hinta_paiva": 16.93,
+      "hinta_paiva_spot": 10.46,
+      "hinta_yo": 15.47,
+      "hinta_yo_spot": 9.0,
+      "ai_hinta": 16.58,
+      "ai_hinta_spot": 10.11,
+      "kwh": 54.9,
+      "eur": 9.1
+    },
+    {
+      "pv": "To",
+      "pvm": "7.1.",
+      "saa_ikoni": "☁️",
+      "lampo": "+0°",
+      "tuuli": "4m/s",
+      "vahvistettu": false,
+      "marginaali_c": 6.47,
+      "lampo_c": -0.2,
+      "tuuli_mw": 3441,
+      "kalajoki_ms": 6.4,
+      "kulutus_mw": 11552,
+      "hdd": 17.2,
+      "is_vklp": 0,
+      "paivatyyppi": "Arki",
+      "hinta": 16.75,
+      "hinta_kok": 16.75,
+      "hinta_spot": 10.28,
+      "color": "#fbbf24",
+      "hinta_paiva": 18.85,
+      "hinta_paiva_spot": 12.38,
+      "hinta_yo": 13.57,
+      "hinta_yo_spot": 7.1,
+      "ai_hinta": 16.75,
+      "ai_hinta_spot": 10.28,
+      "kwh": 52.8,
+      "eur": 8.84
+    },
+    {
+      "pv": "Pe",
+      "pvm": "8.1.",
+      "saa_ikoni": "☁️",
+      "lampo": "+0°",
+      "tuuli": "3m/s",
+      "vahvistettu": false,
+      "marginaali_c": 6.47,
+      "lampo_c": 0.4,
+      "tuuli_mw": 1514,
+      "kalajoki_ms": 5.7,
+      "kulutus_mw": 11515,
+      "hdd": 16.6,
+      "is_vklp": 0,
+      "paivatyyppi": "Arki",
+      "hinta": 20.35,
+      "hinta_kok": 20.35,
+      "hinta_spot": 13.88,
+      "color": "#f97316",
+      "hinta_paiva": 21.02,
+      "hinta_paiva_spot": 14.55,
+      "hinta_yo": 16.12,
+      "hinta_yo_spot": 9.65,
+      "ai_hinta": 20.35,
+      "ai_hinta_spot": 13.88,
+      "kwh": 51.4,
+      "eur": 10.45
+    },
+    {
+      "pv": "La",
+      "pvm": "9.1.",
+      "saa_ikoni": "☁️",
+      "lampo": "+0°",
+      "tuuli": "3m/s",
+      "vahvistettu": false,
+      "marginaali_c": 6.47,
+      "lampo_c": 0.1,
+      "tuuli_mw": 1388,
+      "kalajoki_ms": 5.7,
+      "kulutus_mw": 11318,
+      "hdd": 16.9,
+      "is_vklp": 1,
+      "paivatyyppi": "Vklp",
+      "hinta": 17.46,
+      "hinta_kok": 17.46,
+      "hinta_spot": 10.99,
+      "color": "#fbbf24",
+      "hinta_paiva": 18.19,
+      "hinta_paiva_spot": 11.72,
+      "hinta_yo": 15.35,
+      "hinta_yo_spot": 8.88,
+      "ai_hinta": 17.46,
+      "ai_hinta_spot": 10.99,
+      "kwh": 51.5,
+      "eur": 8.99
+    }
+  ],
+  "kantaverkko": {
+    "tuuli_mw": 2807.8,
+    "ydinvoima_mw": 4238.9,
+    "vesivoima_mw": 2037.4,
+    "chp_mw": 1695.7,
+    "aurinkovoima_mw": 4.7,
+    "yhteensa_mw": 11082.3,
+    "kulutus_mw": 10186.1,
+    "hinta_kriisi_varoitus": false,
+    "vienti_tuonti_mw": 896.7,
+    "saa_lampo_c": 1.5,
+    "saa_tuuli_ms": 4.3,
+    "huomenna": {
+      "tuuli_mw": 1327.8,
+      "ydinvoima_mw": 4238.9,
+      "vesivoima_mw": 2037.4,
+      "chp_mw": 1695.7,
+      "aurinkovoima_mw": 2.3,
+      "yhteensa_mw": 9302.1
+    }
+  },
+  "xai": [
+    {
+      "label": "Trendi",
+      "value": 33.1,
+      "color": "#f43f5e"
+    },
+    {
+      "label": "Vesivoima",
+      "value": 27.3,
+      "color": "#2563eb"
+    },
+    {
+      "label": "Ydinvoima",
+      "value": 14.6,
+      "color": "#10b981"
+    },
+    {
+      "label": "Tuuli",
+      "value": 13.2,
+      "color": "#0ea5e9"
+    },
+    {
+      "label": "Kysyntä",
+      "value": 6.7,
+      "color": "#8b5cf6"
+    }
+  ],
+  "saa": {
+    "tanaan": {
+      "ikoni": "☁️",
+      "lampo_c": 1.5,
+      "tuntuu_c": -2.7,
+      "tuuli_ms": 4.3,
+      "sade_mm": 0.7,
+      "paneelit_kwh": 0.2,
+      "paneelit_eur": 0.04
+    },
+    "huomenna": {
+      "ikoni": "🌧️",
+      "lampo_c": 0.6,
+      "tuntuu_c": -2.6,
+      "tuuli_ms": 2.9,
+      "sade_mm": 6.2,
+      "paneelit_kwh": 0.1,
+      "paneelit_eur": 0.03
+    }
+  },
+  "ai_katsaus": {
+    "suositus": "Vältä kulutusta erityisesti klo 18–19 välillä, jolloin sähkö on päivän kalleimmillaan 19,93 c/kWh. 📈",
+    "markkina": "Sähkön kokonaishinta nousee huomenna sunnuntaina 03.01.2027, jolloin vuorokauden keskihinta on 18,99 c/kWh (tänään 16,95 c/kWh). Markkinoiden tuulivoimatuotanto laskee merkittävästi (2808 MW ➡️ 1328 MW), mikä nostaa sähkön hintaa. Tämän päivän hintatasoa ohjaavat mallissa eniten hintatrendi (33,1 %) ja vesivoiman saatavuus (27,3 %). ⚡\n\nHuomenna sähkön käyttö kannattaa keskittää klo 00–03 välille, jolloin on vuorokauden halvin kolmen tunnin jakso (18,10 c/kWh). Vältä kulutusta erityisesti klo 18–19 välillä, jolloin sähkö on päivän kalleimmillaan 19,93 c/kWh. 📈",
+    "saa": "Lahden sää pysyy lähipäivinä leutona ja pilvisenä, mikä pitää lämmitystarpeen tasaisena ilman pakkaspiikkejä. Heikko tuuli ja pilvipeite tarkoittavat, että tuulensuojaa ei juuri tarvita ja aurinkopaneelien energiantuotto jää lähes olemattomaksi. Yölämpötilojen pysyessä plussalla pakkasvaurioiden riski on olematon."
+  },
+  "kuukausi_arvio": {
+    "kuukausi": "Tammikuu 2027",
+    "paivia_tot": 2,
+    "paivia_kk": 31,
+    "toteutunut_kwh": 92,
+    "toteutunut_eur": 14.36,
+    "arvio_kwh": 1885,
+    "arvio_eur": 325,
+    "arvio_min_eur": 239,
+    "arvio_max_eur": 461
+  }
+}
